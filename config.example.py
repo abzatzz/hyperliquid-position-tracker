@@ -10,7 +10,9 @@ POLLING_INTERVAL = 60
 
 # List of trader addresses to monitor
 TRADER_ADDRESSES = [
-    "0xc2a30212a8DdAc9e123944d6e29FADdCe994E5f2",  # Example trader
+    '0xc2a30212a8DdAc9e123944d6e29FADdCe994E5f2',  # Example trader
+    '0x9eec98d048d06d9cd75318fffa3f3960e081daab',
+    '0xb317d2bc2d3d2df5fa441b5bae0ab9d8b07283ae'
     # Add more addresses here:
     # "0x1234567890abcdef1234567890abcdef12345678",
     # "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",

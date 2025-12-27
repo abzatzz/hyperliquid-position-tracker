@@ -1,256 +1,226 @@
 # Hyperliquid Position Tracker
 
-Приложение для мониторинга позиций и ордеров трейдеров на бирже Hyperliquid с уведомлениями в Telegram.
+Real-time position and order monitoring system for Hyperliquid exchange traders with Telegram notifications.
 
-## Возможности
+![Python](https://img.shields.io/badge/python-3.10+-blue)
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Status](https://img.shields.io/badge/status-production-green)
 
-- 📊 Отслеживание открытых позиций (LONG/SHORT)
-- 📈 Детекция изменения размера позиций
-- 🎯 Мониторинг открытых ордеров (лимитные, стоп-лоссы)
-- 💰 Отображение средней цены входа и PnL
-- 📱 Уведомления в Telegram группу
-- 💾 История всех изменений в SQLite
-- ⏱ Настраиваемый интервал опроса (по умолчанию 60 сек)
+---
 
-## Требования
+## 🎯 Overview
 
-- Python 3.10 или выше
-- Windows (или Linux/Mac с минимальными изменениями)
+Hyperliquid Position Tracker monitors multiple trader wallets on Hyperliquid perpetual futures exchange, detecting position changes and broadcasting real-time notifications via Telegram.
 
-## Установка
+### Key Features
 
-### 1. Клонирование/скачивание проекта
+- 📊 **Position Tracking** — Monitor LONG/SHORT positions across multiple wallets
+- 📈 **Size Change Detection** — Alerts when position size increases or decreases
+- 🎯 **Order Monitoring** — Track limit orders, stop-losses, and take-profits
+- 💰 **PnL Tracking** — Display entry price, unrealized and realized PnL
+- 📱 **Telegram Notifications** — Instant alerts to your Telegram group
+- 💾 **Persistent Storage** — SQLite database with complete change history
+- ⏱ **Configurable Polling** — Adjustable check interval (default: 60 sec)
+- 🔄 **Auto-Recovery** — Graceful handling of API errors and reconnections
 
-Скопируйте все файлы проекта в папку, например: `C:\hyperliquid_tracker\`
+---
 
-### 2. Установка Python
+## 📊 Use Cases
 
-Скачайте и установите Python с [python.org](https://www.python.org/downloads/)
+- Copy trading signal generation
+- Whale wallet monitoring
+- Portfolio tracking for multiple accounts
+- Trading activity audit trail
 
-**Важно:** При установке отметьте галочку "Add Python to PATH"
+---
 
-### 3. Установка зависимостей
+## 🏗️ Architecture
 
-Откройте командную строку (cmd) в папке проекта и выполните:
+### Tech Stack
 
-```bash
-pip install -r requirements.txt
-```
+- **Python 3.10+** — Core application
+- **SQLite** — Local persistent storage
+- **aiohttp** — Async HTTP client for Hyperliquid API
+- **python-telegram-bot** — Telegram notifications
+- **asyncio** — Concurrent task management
 
-## Настройка Telegram бота
-
-### 1. Создание бота
-
-1. Откройте Telegram и найдите [@BotFather](https://t.me/botfather)
-2. Отправьте команду `/newbot`
-3. Введите имя бота (например: `Hyperliquid Tracker`)
-4. Введите username бота (например: `my_hyperliquid_bot`)
-5. Сохраните полученный токен (формат: `1234567890:ABCdefGHIjklMNOpqrsTUVwxyz`)
-
-### 2. Создание группы
-
-1. Создайте новую группу в Telegram
-2. Добавьте созданного бота в группу
-3. Дайте боту права администратора (или хотя бы права на отправку сообщений)
-
-### 3. Получение chat_id группы
-
-Отправьте любое сообщение в группу, затем откройте в браузере:
-
-```
-https://api.telegram.org/bot<ВАШ_ТОКЕН>/getUpdates
-```
-
-Найдите в ответе:
-```json
-"chat": {
-  "id": -1001234567890,
-  ...
-}
-```
-
-Это и есть `chat_id` вашей группы (отрицательное число для групп).
-
-## Конфигурация
-
-Отредактируйте файл `config.py`:
-
-### 1. Telegram настройки
-
-```python
-TELEGRAM_BOT_TOKEN = "1234567890:ABCdefGHIjklMNOpqrsTUVwxyz"  # Токен от BotFather
-TELEGRAM_CHAT_ID = "-1001234567890"  # ID группы
-```
-
-### 2. Список трейдеров
-
-```python
-TRADER_ADDRESSES = [
-    "0xc2a30212a8DdAc9e123944d6e29FADdCe994E5f2",  # Пример
-    "0x1234567890abcdef1234567890abcdef12345678",  # Добавьте свои адреса
-]
-```
-
-Адреса можно найти на [hyperdash.info](https://hyperdash.info/top-traders)
-
-### 3. Настройки уведомлений (опционально)
-
-```python
-NOTIFY_NEW_POSITION = True              # Уведомления о новых позициях
-NOTIFY_CLOSED_POSITION = True           # Уведомления о закрытых позициях
-NOTIFY_POSITION_SIZE_CHANGE = True      # Уведомления об изменении размера
-NOTIFY_NEW_ORDER = True                 # Уведомления о новых ордерах
-NOTIFY_CANCELLED_ORDER = True           # Уведомления об отменённых ордерах
-
-MIN_POSITION_CHANGE_PERCENT = 5.0       # Минимальное изменение для уведомления (%)
-```
-
-## Запуск
-
-### Вариант 1: Консоль (для теста)
-
-```bash
-python main.py
-```
-
-Остановка: `Ctrl+C`
-
-### Вариант 2: Фоновый режим (без консоли)
-
-```bash
-pythonw main.py
-```
-
-### Вариант 3: Планировщик задач Windows (автозапуск)
-
-1. Откройте "Планировщик заданий" (Task Scheduler)
-2. Создайте задачу:
-   - **Триггер:** При входе в систему
-   - **Действие:** Запустить программу
-   - **Программа:** `pythonw.exe`
-   - **Аргументы:** `C:\hyperliquid_tracker\main.py`
-   - **Рабочая папка:** `C:\hyperliquid_tracker\`
-3. Настройки:
-   - ☑ Выполнять при любом входе пользователя
-   - ☑ Выполнять с наивысшими правами (опционально)
-   - ☑ Перезапускать при сбое
-
-## Структура проекта
+### Project Structure
 
 ```
 hyperliquid_tracker/
-├── main.py                 # Точка входа
-├── config.py              # Конфигурация
-├── tracker.py             # Логика отслеживания
-├── hyperliquid_api.py     # API клиент
-├── telegram_bot.py        # Telegram уведомления
-├── storage.py             # SQLite хранилище
-├── requirements.txt       # Зависимости
-├── tracker.log           # Логи (создаётся автоматически)
-└── tracker_data.db       # База данных (создаётся автоматически)
+├── main.py                 # Entry point
+├── config.py               # Configuration (gitignored)
+├── config.example.py       # Configuration template
+├── tracker.py              # Core tracking logic
+├── hyperliquid_api.py      # Hyperliquid API client
+├── telegram_bot.py         # Telegram notification service
+├── storage.py              # SQLite storage layer
+├── requirements.txt        # Dependencies
+├── tracker.log             # Logs (auto-created)
+└── tracker_data.db         # Database (auto-created)
 ```
 
-## Примеры уведомлений
+---
 
-### Новая позиция
-```
-🔔 НОВАЯ ПОЗИЦИЯ
-Трейдер: 0xc2a3...E5f2
-━━━━━━━━━━━━━━━━━━━
-📊 Актив: BTC
-🟢 Сторона: LONG
-💰 Размер: 1.5000
-📍 Вход: $45,000.00
-💵 Стоимость: $67,500.00
-⚡️ Плечо: 5x (cross)
-🔗 Профиль
-```
+## 🚀 Quick Start
 
-### Закрытая позиция
-```
-❌ ПОЗИЦИЯ ЗАКРЫТА
-Трейдер: 0xc2a3...E5f2
-━━━━━━━━━━━━━━━━━━━
-📊 Актив: ETH
-🔴 Была: SHORT 10.0000
-💚 PnL: $2,500.00 (+3.70%)
-🔗 Профиль
-```
+### Prerequisites
 
-### Изменение позиции
-```
-📋 ИЗМЕНЕНИЕ ПОЗИЦИИ
-Трейдер: 0xc2a3...E5f2
-━━━━━━━━━━━━━━━━━━━
-📊 Актив: SOL
-🔼 Размер: 100.0000 → 150.0000 (+50.00%)
-📍 Ср. цена: $150.00 → $155.00
-🔗 Профиль
-```
+- Python 3.10 or higher
+- Telegram Bot Token
+- Trader wallet addresses to monitor
 
-## Логи
+### Installation
 
-Все события записываются в файл `tracker.log`:
-- INFO: Нормальная работа
-- WARNING: Предупреждения
-- ERROR: Ошибки
-
-Уровень логирования настраивается в `config.py`:
-```python
-LOG_LEVEL = "INFO"  # DEBUG, INFO, WARNING, ERROR
-```
-
-## Устранение неполадок
-
-### Ошибка: "Module not found"
 ```bash
+# 1. Clone repository
+git clone https://github.com/abzatzz/hyperliquid-position-tracker.git
+cd hyperliquid-position-tracker
+
+# 2. Create virtual environment
+python -m venv .venv
+source .venv/bin/activate  # Linux/Mac
+# or
+.venv\Scripts\activate     # Windows
+
+# 3. Install dependencies
 pip install -r requirements.txt
+
+# 4. Configure application
+cp config.example.py config.py
+# Edit config.py with your settings
+
+# 5. Run
+python main.py
 ```
 
-### Ошибка: "Telegram bot connection failed"
-- Проверьте правильность токена бота
-- Убедитесь, что бот добавлен в группу
-- Проверьте права бота в группе
+---
 
-### Ошибка: "API request failed"
-- Проверьте интернет-соединение
-- API Hyperliquid может быть временно недоступен
-- Попробуйте увеличить `POLLING_INTERVAL`
+## ⚙️ Configuration
 
-### Бот не отправляет уведомления
-- Проверьте правильность `TELEGRAM_CHAT_ID`
-- Убедитесь, что это ID группы (отрицательное число)
-- Проверьте, что бот имеет права на отправку сообщений
+### config.py
 
-## API Rate Limits
+```python
+# Telegram Settings
+TELEGRAM_BOT_TOKEN = "your_bot_token"
+TELEGRAM_CHAT_ID = "-1001234567890"  # Group ID (negative number)
 
-Hyperliquid API имеет лимиты на количество запросов. Рекомендации:
-- Минимальный интервал опроса: 30 секунд
-- При большом количестве трейдеров (>10): увеличьте интервал до 120 секунд
-- Между запросами к разным трейдерам есть задержка в 1 секунду
+# Trader Addresses to Monitor
+TRADER_ADDRESSES = [
+    "0xc2a30212a8DdAc9e123944d6e29FADdCe994E5f2",
+    "0x1234567890abcdef1234567890abcdef12345678",
+]
 
-## Безопасность
+# Polling Settings
+POLLING_INTERVAL = 60  # seconds
 
-⚠️ **Важно:**
-- Не публикуйте `config.py` с вашими токенами
-- Держите токен бота в секрете
-- Бот имеет только права на чтение данных с Hyperliquid (не может торговать)
+# Notification Filters
+NOTIFY_NEW_POSITION = True
+NOTIFY_CLOSED_POSITION = True
+NOTIFY_POSITION_SIZE_CHANGE = True
+NOTIFY_NEW_ORDER = True
+NOTIFY_CANCELLED_ORDER = True
 
-## Обновления
+MIN_POSITION_CHANGE_PERCENT = 5.0  # Minimum change to trigger notification
+```
 
-Для обновления проекта:
-1. Сохраните `config.py` и `tracker_data.db`
-2. Замените остальные файлы новыми версиями
-3. Запустите заново
+### Getting Telegram Credentials
 
-## Дополнительные возможности
+1. **Create Bot**: Message [@BotFather](https://t.me/botfather) → `/newbot`
+2. **Get Token**: Save the token provided
+3. **Create Group**: Add bot to your Telegram group
+4. **Get Chat ID**: 
+   ```
+   https://api.telegram.org/bot<YOUR_TOKEN>/getUpdates
+   ```
+   Find `"chat": {"id": -1001234567890}` in response
 
-### Постман для API тестов
-Вы можете использовать Postman для тестирования Hyperliquid API напрямую:
+---
 
-**Endpoint:** `POST https://api.hyperliquid.xyz/info`
+## 📱 Notification Examples
 
-**Body (JSON):**
+### New Position
+```
+🔔 NEW POSITION
+Trader: 0xc2a3...E5f2
+━━━━━━━━━━━━━━━━━━━
+📊 Asset: BTC
+🟢 Side: LONG
+💰 Size: 1.5000
+📍 Entry: $45,000.00
+💵 Value: $67,500.00
+⚡️ Leverage: 5x (cross)
+🔗 Profile
+```
+
+### Position Closed
+```
+❌ POSITION CLOSED
+Trader: 0xc2a3...E5f2
+━━━━━━━━━━━━━━━━━━━
+📊 Asset: ETH
+🔴 Was: SHORT 10.0000
+💚 PnL: $2,500.00 (+3.70%)
+🔗 Profile
+```
+
+### Position Size Change
+```
+📋 POSITION CHANGED
+Trader: 0xc2a3...E5f2
+━━━━━━━━━━━━━━━━━━━
+📊 Asset: SOL
+🔼 Size: 100.0000 → 150.0000 (+50.00%)
+📍 Avg Price: $150.00 → $155.00
+🔗 Profile
+```
+
+---
+
+## 🖥️ Deployment
+
+### Linux (systemd)
+
+Create `/etc/systemd/system/hyperliquid-tracker.service`:
+```ini
+[Unit]
+Description=Hyperliquid Position Tracker
+After=network.target
+
+[Service]
+Type=simple
+User=your_user
+WorkingDirectory=/path/to/hyperliquid-tracker
+ExecStart=/path/to/hyperliquid-tracker/.venv/bin/python main.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+systemctl enable hyperliquid-tracker
+systemctl start hyperliquid-tracker
+```
+
+### Windows (Task Scheduler)
+
+1. Open Task Scheduler
+2. Create task with trigger "At logon"
+3. Action: Run `pythonw.exe` with argument `C:\path\to\main.py`
+
+---
+
+## 🔧 API Reference
+
+### Hyperliquid API Endpoint
+
+```
+POST https://api.hyperliquid.xyz/info
+```
+
+**Get Positions:**
 ```json
 {
   "type": "clearinghouseState",
@@ -258,16 +228,71 @@ Hyperliquid API имеет лимиты на количество запросо
 }
 ```
 
-### Добавление новых трейдеров
-Просто добавьте адрес в `TRADER_ADDRESSES` и перезапустите приложение.
+**Get Open Orders:**
+```json
+{
+  "type": "openOrders",
+  "user": "0xc2a30212a8DdAc9e123944d6e29FADdCe994E5f2"
+}
+```
 
-## Лицензия
+---
 
-MIT License - используйте свободно
+## 📈 Rate Limits
 
-## Поддержка
+Hyperliquid API has rate limits. Recommendations:
+- Minimum polling interval: 30 seconds
+- For 10+ traders: increase to 120 seconds
+- Built-in 1-second delay between trader requests
 
-При возникновении проблем проверьте:
-1. Логи в файле `tracker.log`
-2. Конфигурацию в `config.py`
-3. Подключение к Telegram (через test_connection)
+---
+
+## 🛠️ Troubleshooting
+
+| Problem | Solution |
+|---------|----------|
+| "Module not found" | Run `pip install -r requirements.txt` |
+| No Telegram messages | Check bot token and chat_id, ensure bot is admin |
+| API errors | Check internet connection, increase polling interval |
+| High CPU usage | Increase `POLLING_INTERVAL` value |
+
+---
+
+## 📚 Documentation
+
+- **Logs**: Check `tracker.log` for detailed activity
+- **Database**: SQLite file `tracker_data.db` contains full history
+- **Hyperliquid API**: [Official Docs](https://hyperliquid.gitbook.io/hyperliquid-docs/)
+
+---
+
+## 🔒 Security
+
+⚠️ **Important:**
+- Never commit `config.py` with real tokens
+- Keep your bot token secret
+- This app is read-only (cannot execute trades)
+
+---
+
+## 📞 Contact
+
+**Vadim Dolghin** — Python Backend Developer
+
+- GitHub: [@abzatzz](https://github.com/abzatzz)
+- LinkedIn: [vadim-dolghin](https://linkedin.com/in/vadim-dolghin)
+- Telegram: [@Abzatzz](https://t.me/Abzatzz)
+- Email: vadim.dolghin.dev@gmail.com
+
+Open for freelance projects and contract work.
+
+---
+
+## 📄 License
+
+MIT License - see [LICENSE](LICENSE) for details.
+
+---
+
+**Version**: 1.0.0  
+**Status**: Production Ready ✅
